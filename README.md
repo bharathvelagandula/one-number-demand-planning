@@ -9,12 +9,12 @@ A demand management process built from scratch for a quick-service restaurant th
 | File | What it is |
 |---|---|
 | `index.html` | 8-slide glimpse; its last slide opens the full 20-slide presentation |
-| `One-Number-Demand-Planning.pptx` | The full presentation as an editable PowerPoint file |
+| `One-Number-Demand-Planning.pptx` | The full presentation as a PowerPoint file |
 
 ## The blueprint
 
 - **Process:** a weekly S&OE demand review built on Plan, Communicate, Influence and Prioritize demand, turned by PDCA every Sunday
-- **Model:** ETS baseline × ridge-regression driver lift × planner input, with a P80 buffer from 1,000 simulations
+- **Model:** ETS baseline × ridge-regression driver lift × planner input, plus a high-demand estimate for ordering
 - **Outputs:** Wednesday–Tuesday crew-hours and the Sunday vendor order in full cases
 - **Governance:** every planner change logged, capped at ±30% and scored with forecast value added (FVA)
 
@@ -27,7 +27,3 @@ A demand management process built from scratch for a quick-service restaurant th
 | Bias | +1.3% | +0.7% |
 
 22% less daily forecast error after the demand review. In back-tests (Jan–Sep 2026) the model's daily WAPE was 14.9% vs 20.1% for a naive forecast (+5.2 pts FVA).
-
----
-
-Bharath Velagandula · Demand & Inventory Planning · Scranton, Pennsylvania. The client's name is kept confidential.
