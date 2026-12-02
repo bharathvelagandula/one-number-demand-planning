@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Number Demand Planning</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE  a demand planner briefing a VP of Supply Chain: plain, exact, one idea per card
+   IDEA   an eight-card vision brief: what it is, problem, philosophy, views of demand, model, downstream, impact, ask
+   PICTURE each card has one working graphic: the split number, the waste gap, the people-process-tool stack, five views converging, the baseline × lift waterfall, the week, the one impact figure
+   COLOUR white ground, ink, emerald for the plan, pale pink for the problem and the ask; night #04140d
+   TYPE   Schibsted Grotesk 800 titles and figures, Schibsted Grotesk text
+   LAYOUT laptop: text left, graphic right; phone: title, bullets, graphic stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#eaf5ef);--soft:light-dark(#4b5752,#a9bfb5);--line:light-dark(#e3e8e5,#173126);--em:light-dark(#00a86b,#2fd08f);--emd:light-dark(#007a4e,#7be3b6);--emf:light-dark(#e6f6ef,#0b2a1d);--pk:light-dark(#ffd6e0,#3a1f27);--pki:light-dark(#3d1420,#ffd6e0);--card:light-dark(#f6f8f7,#0a2016);--neg:light-dark(#c0365a,#ff8fa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;min-height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pinkbg{background:var(--pk);color:var(--pki)}
+.tag{font-size:15px;font-weight:700;color:var(--emd);margin:0 0 12px}
+.pinkbg .tag{color:var(--pki)}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.2vw,62px)}
+h2{font-size:clamp(30px,4vw,46px)}
+ul.b{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+ul.b li{font-size:clamp(17px,1.6vw,20px);font-weight:500;padding-left:22px;position:relative;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+ul.b li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:3px;background:var(--em)}
+.pinkbg ul.b li::before{background:var(--pki)}
+.on ul.b li{opacity:1;transform:none}
+.on ul.b li:nth-child(2){transition-delay:.15s}.on ul.b li:nth-child(3){transition-delay:.3s}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:'Schibsted Grotesk',Arial,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pinkbg svg text{stroke:var(--pk)}
+.cap{font-size:14px;color:var(--soft);margin-top:10px}
+.pinkbg .cap{color:var(--pki);opacity:.8}
+.ph{font-size:15px;font-weight:800;margin:0 0 10px}
+/* split */
+.split{background:var(--emf);border-radius:22px;padding:22px}
+.one{background:var(--em);color:#04140d;border-radius:16px;padding:18px;text-align:center}
+.one b{display:block;font-size:clamp(40px,5vw,60px);font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.one p{font-size:15px;margin-top:6px;font-weight:500}
+.pipes{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.pipe{height:36px;width:4px;margin:6px 0;border-radius:2px;background:repeating-linear-gradient(to bottom,var(--em) 0 8px,transparent 8px 14px);background-size:4px 14px;animation:flow .8s linear infinite}
+@keyframes flow{to{background-position:0 14px}}
+@keyframes flowx{to{background-position:14px 0}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.oc b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.oc p{font-size:14px;color:var(--soft);margin-top:4px}
+/* people process tool */
+.ppt{display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:16px;padding:16px 18px;opacity:0;transform:translateX(24px);transition:opacity .5s,transform .5s}
+.on .pr{opacity:1;transform:none}
+.on .pr:nth-child(2){transition-delay:.15s}.on .pr:nth-child(3){transition-delay:.3s}.on .pr:nth-child(4){transition-delay:.45s}
+.pr b{font-size:24px;font-weight:800}
+.pr p{font-size:15px;color:var(--soft)}
+.pr.dk{background:var(--ink);color:var(--bg)}.pr.dk p{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.steps span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--emf);color:var(--emd)}
+/* views of demand */
+.vw{display:grid;grid-template-columns:minmax(0,1fr) 56px 150px;align-items:stretch}
+.vl{display:grid;gap:10px}
+.v{background:var(--card);border-radius:14px;padding:12px 14px}
+.v b{display:block;font-size:16px}
+.v p{font-size:13px;color:var(--soft)}
+.ln{display:grid;gap:10px}
+.ln i{display:block;align-self:center;height:4px;border-radius:2px;background:repeating-linear-gradient(to right,var(--em) 0 8px,transparent 8px 14px);background-size:14px 4px;animation:flowx .8s linear infinite}
+.ln div{display:flex;align-items:center}
+.ln div i{width:100%}
+.tgt{background:var(--em);color:#04140d;border-radius:16px;display:flex;flex-direction:column;justify-content:center;padding:14px;text-align:center}
+.tgt b{font-size:22px;font-weight:800;line-height:1.1}
+.tgt p{font-size:13px;margin-top:6px}
+/* model formula */
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.eq span{font-size:14px;font-weight:700;padding:6px 10px;border-radius:10px;background:var(--card)}
+.eq em{font-style:normal;font-weight:800;color:var(--soft)}
+.eq .ap{background:var(--em);color:#04140d}
+/* week + order */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:190px;border-bottom:2px solid var(--ink)}
+.wc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.wb{width:100%;max-width:52px;background:var(--em);border-radius:6px 6px 2px 2px;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.wb.pk6{background:var(--ink)}
+.wv{font-size:13px;font-weight:700;white-space:nowrap;margin-bottom:4px;opacity:0;transition:opacity .4s .6s}
+.on .wv{opacity:1}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;margin-top:6px}
+.wd b{display:block;font-size:14px}
+.wd span{font-size:13px;color:var(--soft);white-space:nowrap}
+.ord{margin-top:16px;display:grid;gap:8px}
+.or{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:8px 12px}
+.or span{font-size:15px}
+.or b{text-align:right;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* impact */
+.big{background:var(--emf);border-radius:24px;padding:clamp(20px,3vw,34px)}
+.big .hero{font-size:clamp(72px,11vw,140px);font-weight:800;line-height:.9;letter-spacing:-.04em;color:var(--emd);font-variant-numeric:tabular-nums}
+.big .sub{font-size:18px;font-weight:700;margin-top:18px}
+.db{margin-top:26px}
+.dbr{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:6px 0}
+.dbr span{font-size:15px}
+.dbr b{text-align:right;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt{height:16px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.bt i{display:block;height:100%;width:0;border-radius:8px;background:var(--soft);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bt i.g{background:var(--em);transition-delay:.3s}
+/* close */
+.qt{font-size:clamp(26px,3.4vw,40px);font-weight:500;font-style:italic;line-height:1.2;letter-spacing:-.01em}
+.qb{margin-top:14px;font-weight:700}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:12px 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;margin-top:26px;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.fine{font-size:13px;margin-top:20px;opacity:.8}
+#full{position:fixed;inset:0;z-index:50;background:#0B1F17}
+#full[hidden]{display:none}
+#full iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#closeFull{position:absolute;top:12px;right:12px;z-index:2;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #1E4A3C;background:#12332A;color:#EAF5EF;font:700 15px 'Schibsted Grotesk',Arial,sans-serif;cursor:pointer}
+#closeFull:focus-visible{outline:3px solid #7BE3B6;outline-offset:2px}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+.nb{min-width:48px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px 'Schibsted Grotesk',Arial,sans-serif;cursor:pointer;padding:0 16px}
+.nb.pr2{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nb:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:2px;justify-content:center}
+.dots button{width:26px;height:30px;border:0;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--line);transition:width .3s,background .3s,border-radius .3s}
+.dots button.on::after{width:20px;border-radius:5px;background:var(--em)}
+.nb:focus-visible,.dots button:focus-visible,.btn:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+#bar{height:4px;background:var(--em);width:0;transition:width .4s}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px}.fig{min-height:280px}}
+@media(max-width:520px){.wk{height:140px;gap:4px}.wd{gap:4px}.wv{font-size:11px}.wd span{font-size:11px}.or{grid-template-columns:minmax(0,1fr) 100px}.two{grid-template-columns:1fr}.pipes{grid-template-columns:1fr}.pipes .pipe:last-child{display:none}.nb{padding:0 12px}.dots button{width:18px}.dots button.on::after{width:14px}.pr{grid-template-columns:minmax(0,1fr);gap:4px}.vw{grid-template-columns:minmax(0,1fr) 20px 112px}.tgt{padding:10px 8px}.tgt b{font-size:15px}.dbr{grid-template-columns:110px minmax(0,1fr) 56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="deck" id="deck">
+
+<section class="slide" aria-label="1 of 8"><div class="wrap">
+<div>
+<p class="tag">Bharath Velagandula · Demand &amp; Inventory Planning</p>
+<h1>One-Number Demand Planning</h1>
+<ul class="b">
+<li>One consensus forecast, approved every Sunday</li>
+<li>It drives the labor plan and replenishment order</li>
+<li>Built from scratch for a quick-service restaurant</li>
+</ul>
+</div>
+<div class="split">
+<div class="one"><b class="cnt" data-n="13149" data-p="$">$13,149</b><p>Approved demand plan · week of Nov 25, 2026</p></div>
+<div class="pipes"><div class="pipe"></div><div class="pipe"></div></div>
+<div class="two">
+<div class="oc"><b>311.5 hours</b><p>Labor plan, Wednesday–Tuesday</p></div>
+<div class="oc"><b>25 boxes</b><p>Beef patties on the Sunday vendor order</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="slide pinkbg" aria-label="2 of 8"><div class="wrap">
+<div>
+<p class="tag">The problem</p>
+<h2>No demand process: every Sunday was a guess.</h2>
+<ul class="b">
+<li>Orders and shifts set by gut feel</li>
+<li>Overstock wasted food; understock lost sales</li>
+<li>No forecast, no accountability, no learning</li>
+</ul>
+</div>
+<div><div class="fig" id="f2"><svg></svg></div><p class="cap">Illustration: a flat gut-feel plan against real daily sales, Nov 4–10, 2026</p></div>
+</div></section>
+
+<section class="slide" aria-label="3 of 8"><div class="wrap">
+<div>
+<p class="tag">Philosophy and best practices</p>
+<h2>Process first. Tools support people.</h2>
+<ul class="b">
+<li>People own the number and its assumptions</li>
+<li>Plan, communicate, influence and prioritize demand</li>
+<li>FVA scores every change, every week</li>
+</ul>
+</div>
+<div>
+<div class="ppt">
+<div class="pr"><b>People</b><p>The planner owns the number. Judgment is welcome, written down and scored.</p></div>
+<div class="pr"><b>Process</b><div><p>A weekly S&amp;OE demand review on the demand management cycle:</p><div class="steps"><span>Plan</span><span>Communicate</span><span>Influence</span><span>Prioritize</span><span>PDCA loop</span></div></div></div>
+<div class="pr"><b>Tool</b><p>Excel blueprint to prove the logic, then an AI agent to run it.</p></div>
+</div>
+<p class="cap">Based on Crum &amp; Palmatier, Demand Management Best Practices, and forecast value added (FVA).</p>
+</div>
+</div></section>
+
+<section class="slide" aria-label="4 of 8"><div class="wrap">
+<div>
+<p class="tag">Multiple views of demand</p>
+<h2>Five views of demand, one consensus number.</h2>
+<ul class="b">
+<li>Each view adds what history alone misses</li>
+<li>AI scans 22 local sources every Sunday</li>
+<li>The planner reconciles them into one number</li>
+</ul>
+</div>
+<div class="vw">
+<div class="vl">
+<div class="v"><b>Sales history</b><p>Two years of POS data</p></div>
+<div class="v"><b>Marketing</b><p>Promotions, billboards</p></div>
+<div class="v"><b>Calendar</b><p>Holidays, school breaks, movies</p></div>
+<div class="v"><b>Market signals</b><p>Weather, traffic, local events</p></div>
+<div class="v"><b>Store operations</b><p>Planner knowledge</p></div>
+</div>
+<div class="ln"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+<div class="tgt"><b>One consensus number</b><p>P50 plan + P80 buffer</p></div>
+</div>
+</div></section>
+
+<section class="slide" aria-label="5 of 8"><div class="wrap">
+<div>
+<p class="tag">The model behind it</p>
+<h2>Baseline × Lift: a hybrid forecast.</h2>
+<ul class="b">
+<li>ETS projects the normal weekly sales pattern</li>
+<li>Multiple regression measures each driver’s lift</li>
+<li>1,000 simulations set the P80 buffer</li>
+</ul>
+<p class="cap">ETS: exponential smoothing, best of 15 versions picked automatically. Regression: ridge (multiple linear) on log sales, two years of history, so each driver becomes a % lift.</p>
+</div>
+<div>
+<div class="eq"><span>ETS baseline</span><em>×</em><span>Driver lift</span><em>×</em><span>Planner input</span><em>=</em><span class="ap">Approved number</span></div>
+<div class="fig" id="f3"><svg></svg></div>
+<p class="cap">Sunday after Thanksgiving, Nov 29, 2026. Actual sales landed inside the P80 buffer.</p>
+</div>
+</div></section>
+
+<section class="slide" aria-label="6 of 8"><div class="wrap">
+<div>
+<p class="tag">From demand to supply</p>
+<h2>The one number drives the store.</h2>
+<ul class="b">
+<li>Labor plan: Wednesday–Tuesday crew-hours, set automatically</li>
+<li>Replenishment: Sunday vendor order in full cases</li>
+<li>P80 buffer protects service without overstock</li>
+</ul>
+</div>
+<div>
+<p class="ph">Labor plan, crew-hours by day (closed Thanksgiving)</p>
+<div class="wk" id="wk"></div>
+<div class="wd" id="wd"></div>
+<div class="ord" id="ord"></div>
+</div>
+</div></section>
+
+<section class="slide" aria-label="7 of 8"><div class="wrap">
+<div>
+<p class="tag">Impact</p>
+<h2>The consensus plan beat the system forecast.</h2>
+<ul class="b">
+<li>Daily WAPE 11.4% → 8.9%, +2.5 pts FVA</li>
+<li>Measured on four live weeks, November 2026</li>
+<li>Better forecast: right crew, right order</li>
+</ul>
+</div>
+<div class="big">
+<div class="hero"><span class="cnt" data-n="22">22</span>%</div>
+<p class="sub">less forecast error after the demand review</p>
+<div class="db">
+<div class="dbr"><span>System forecast</span><div class="bt"><i data-w="57"></i></div><b>11.4%</b></div>
+<div class="dbr"><span>Approved plan</span><div class="bt"><i class="g" data-w="44.5"></i></div><b>8.9%</b></div>
+</div>
+<p class="cap">Daily WAPE, Nov 4–29, 2026. Agent records against point-of-sale actuals.</p>
+</div>
+</div></section>
+
+<section class="slide pinkbg" aria-label="8 of 8"><div class="wrap">
+<div>
+<p class="tag">Next step</p>
+<h2>Let’s talk demand planning.</h2>
+<ul class="b">
+<li>Open to demand, inventory and S&amp;OP planning roles</li>
+<li>Bharath Velagandula · Scranton, Pennsylvania</li>
+</ul>
+<button class="btn" id="openFull" type="button" style="border:0;cursor:pointer;font:800 16px 'Schibsted Grotesk',Arial,sans-serif;">See the full presentation →</button>
+<p class="fine">Client: a quick-service restaurant, name kept confidential. Data: point-of-sale records, Nov 2024 – Nov 2026.</p>
+</div>
+<div>
+<p class="qt">“If you have the best hammer but you are not a carpenter, what is the use of the hammer?”</p>
+<p class="qb">Bharath Velagandula</p>
+</div>
+</div></section>
+
+</main>
+<div id="full" role="dialog" aria-modal="true" aria-label="Full presentation" hidden>
+<button id="closeFull" type="button" aria-label="Close the full presentation">✕ Close</button>
+<iframe id="fullFrame" title="One-Number Demand Planning — Full Presentation" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;One-Number Demand Planning — Full Presentation&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&amp;display=swap&quot;&gt;
+&lt;style&gt;
+html,body{margin:0;height:100%;background:#0B1F17;overflow:hidden;font-family:&#x27;Schibsted Grotesk&#x27;,Arial,sans-serif}
+#view{position:fixed;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;flex:none;transform-origin:center center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+:root{--ink:#0B1F17;--paper:#FAFBF9;--tint:#EEF6F1;--em:#00A86B;--emd:#007A4E;--pk:#FFD6E0;--pki:#3D1420;--soft:#4A5A53;--line:#D7E2DB;--card:#FFFFFF;--neg:#B8325A}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:&#x27;Schibsted Grotesk&#x27;,Arial,sans-serif;display:flex;flex-direction:column}
+section.tint{background:var(--tint)}
+section.pinkbg{background:var(--pk);color:var(--pki)}
+section.dark{background:var(--ink);color:#EAF5EF}
+section.accent{background:var(--em);color:var(--ink)}
+section.withfoot{padding:128px 128px 160px}
+.eyebrow{font-size:26px;font-weight:700;color:var(--emd);margin:0 0 20px}
+.pinkbg .eyebrow{color:var(--pki)}
+.dark .eyebrow{color:#7BE3B6}
+.accent .eyebrow{color:var(--ink)}
+h1{font-size:120px;font-weight:800;line-height:1.02;letter-spacing:-2px;margin:0}
+h2{font-size:64px;font-weight:800;line-height:1.08;letter-spacing:-1px;margin:0}
+h3{font-size:32px;font-weight:800;line-height:1.2;margin:0}
+.lead{font-size:32px;line-height:1.4;color:var(--soft);margin:28px 0 0;max-width:1400px}
+.dark .lead{color:#BFD8CD}
+.pinkbg .lead{color:var(--pki)}
+.row{display:flex;gap:28px}
+.col{display:flex;flex-direction:column;gap:20px}
+.grow{flex:1}
+.mt{margin-top:56px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:32px 34px}
+.tint .card{border-color:#CFE3D7}
+.pinkbg .card{background:#FFF3F6;border-color:#F3B9C8}
+.dark .card{background:#12332A;border-color:#1E4A3C}
+.card.hl{background:var(--em);border-color:var(--em);color:var(--ink)}
+.card.ink{background:var(--ink);border-color:var(--ink);color:#EAF5EF}
+.card.sm{padding:22px 28px}
+.card h3{margin-bottom:10px}
+.card .t{font-size:26px;line-height:1.4;color:var(--soft);margin:0}
+.card.hl .t{color:var(--ink)}
+.card.ink .t{color:#BFD8CD}
+.dark .card .t{color:#BFD8CD}
+.pinkbg .card .t{color:var(--pki)}
+.big{font-size:96px;font-weight:800;line-height:1;letter-spacing:-2px;margin:0}
+.big.em{color:var(--emd)}
+.mid{font-size:64px;font-weight:800;line-height:1;letter-spacing:-1px;margin:0}
+.lab{font-size:26px;font-weight:700;margin:14px 0 0}
+.note{font-size:24px;color:var(--soft);margin:10px 0 0;line-height:1.4}
+.foot{position:absolute;left:128px;right:128px;bottom:64px;display:flex;justify-content:space-between;font-size:24px;color:var(--soft);margin:0}
+.pinkbg .foot{color:var(--pki)}
+.dark .foot{color:#9DBFB1}
+.chip{display:inline-block;font-size:24px;font-weight:700;padding:8px 18px;border-radius:999px;background:var(--tint);color:var(--emd)}
+.quote{font-size:56px;font-weight:500;font-style:italic;line-height:1.25;margin:0}
+.by{font-size:28px;font-weight:700;margin:28px 0 0}
+table.t1{border-collapse:collapse;width:100%;font-size:26px}
+table.t1 th{text-align:left;font-weight:800;padding:14px 18px;border-bottom:3px solid var(--ink)}
+table.t1 td{padding:13px 18px;border-bottom:1px solid var(--line)}
+table.t1 td.n,table.t1 th.n{text-align:right}
+table.t1 tr.win td{background:var(--tint);font-weight:800}
+ul.pl{margin:0;padding-left:36px;font-size:28px;line-height:1.45}
+ul.pl li{margin:0 0 12px}
+.rise{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}.d5{animation-delay:.5s}.d6{animation-delay:.6s}
+
+#stage&gt;section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none;overflow:hidden}
+#stage&gt;section.active{display:flex}
+x-shape{display:block}
+x-shape[kind=&quot;arrow-right&quot;]{clip-path:polygon(0 30%,58% 30%,58% 0,100% 50%,58% 100%,58% 70%,0 70%)}
+nav{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;box-sizing:border-box;background:#0B1F17;color:#EAF5EF;font-family:&#x27;Schibsted Grotesk&#x27;,Arial,sans-serif}
+nav button{min-width:48px;min-height:44px;border-radius:999px;border:1px solid #1E4A3C;background:#12332A;color:#EAF5EF;font:700 15px &#x27;Schibsted Grotesk&#x27;,Arial,sans-serif;cursor:pointer;padding:0 18px}
+nav button.pr{background:#00A86B;border-color:#00A86B;color:#0B1F17}
+nav button:disabled{opacity:.35;cursor:default}
+nav button:focus-visible{outline:3px solid #7BE3B6;outline-offset:2px}
+#count{font-size:15px;font-weight:700;color:#BFD8CD;white-space:nowrap}
+#bar{position:fixed;left:0;bottom:64px;height:3px;background:#00A86B;width:0;transition:width .3s;z-index:2}
+#rot{display:none;position:fixed;top:12px;left:12px;right:12px;padding:10px 14px;border-radius:12px;background:#12332A;color:#EAF5EF;font:500 14px &#x27;Schibsted Grotesk&#x27;,Arial,sans-serif;text-align:center;z-index:3}
+@media (orientation:portrait) and (max-width:700px) and (pointer:coarse){#rot{display:block}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none!important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;rot&quot;&gt;Turn your phone sideways for a bigger view.&lt;/div&gt;
+&lt;div id=&quot;view&quot;&gt;&lt;div id=&quot;stage&quot;&gt;
+&lt;section id=&quot;cover&quot; class=&quot;dark&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Bharath Velagandula · Demand &amp;amp; Inventory Planning&lt;/p&gt;
+&lt;h1 class=&quot;rise&quot;&gt;One-Number Demand Planning&lt;/h1&gt;
+&lt;p class=&quot;lead rise d1&quot; style=&quot;max-width:1300px;&quot;&gt;Building a demand management process from scratch for a quick-service restaurant: one consensus forecast that drives the labor plan and the replenishment order every week.&lt;/p&gt;
+&lt;div class=&quot;row mt rise d2&quot; style=&quot;gap:20px;&quot;&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#12332A;color:#7BE3B6;&quot;&gt;S&amp;amp;OE demand review&lt;/span&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#12332A;color:#7BE3B6;&quot;&gt;ETS × regression drivers&lt;/span&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#12332A;color:#7BE3B6;&quot;&gt;P80 service buffer&lt;/span&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#12332A;color:#7BE3B6;&quot;&gt;Excel → AI agent&lt;/span&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Client: quick-service restaurant, name kept confidential&lt;/span&gt;&lt;span&gt;Data: point-of-sale records, Nov 2024 – Nov 2026&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;summary&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Executive summary&lt;/p&gt;
+&lt;h2&gt;From guesswork to one approved number&lt;/h2&gt;
+&lt;div class=&quot;row&quot; style=&quot;margin-top:44px;&quot;&gt;
+&lt;div class=&quot;card grow rise&quot;&gt;&lt;h3&gt;Situation&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Inventory ordered on Sunday for Wednesday delivery, crew scheduled the same day, with no forecast, no demand review and no accuracy measure.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d1&quot;&gt;&lt;h3&gt;Solution&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;A weekly S&amp;amp;OE demand review: a statistical baseline, measured demand drivers and planner input become one approved number with a P80 buffer.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d2&quot;&gt;&lt;h3&gt;Outcome&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;The number sets Wednesday–Tuesday crew-hours and the Sunday vendor order in full cases, and every week is scored against actual sales.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;row&quot; style=&quot;margin-top:36px;&quot;&gt;
+&lt;div class=&quot;card hl grow rise d3&quot;&gt;&lt;p class=&quot;mid&quot;&gt;22%&lt;/p&gt;&lt;p class=&quot;lab&quot;&gt;less daily forecast error after the demand review (WAPE 11.4% → 8.9%)&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d4&quot;&gt;&lt;p class=&quot;mid&quot;&gt;4.7%&lt;/p&gt;&lt;p class=&quot;lab&quot;&gt;weekly WAPE on the approved plan, the level the order is placed at&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d5&quot;&gt;&lt;p class=&quot;mid&quot;&gt;96%&lt;/p&gt;&lt;p class=&quot;lab&quot;&gt;of November days sold at or under the P80 buffer&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Approved plans vs point-of-sale actuals, Nov 4–29, 2026&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;problem&quot; class=&quot;pinkbg withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;The starting point&lt;/p&gt;
+&lt;h2&gt;No demand process: every Sunday was a guess&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:48px;&quot;&gt;
+&lt;div class=&quot;grow rise&quot;&gt;
+&lt;h3 style=&quot;margin-bottom:20px;&quot;&gt;How decisions were made&lt;/h3&gt;
+&lt;ul class=&quot;pl&quot;&gt;
+&lt;li&gt;No forecast: orders and schedules based on experience&lt;/li&gt;
+&lt;li&gt;Ordering and staffing worked from different expectations&lt;/li&gt;
+&lt;li&gt;Weather, events and promotions handled informally&lt;/li&gt;
+&lt;li&gt;No record of why a plan changed&lt;/li&gt;
+&lt;li&gt;No measure of forecast error or bias&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;div class=&quot;card sm rise d1&quot;&gt;&lt;h3&gt;Overstock&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Food prepared and ordered for demand that never came.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;h3&gt;Stockouts and slow service&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Busy days ran short of product and crew.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;h3&gt;One lead time to plan around&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Order Sunday, delivered Wednesday: the plan must cover Wednesday to Tuesday.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Current-state assessment before the engagement&lt;/span&gt;&lt;span&gt;3&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;principles&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Design principles&lt;/p&gt;
+&lt;h2&gt;Process first. Tools support people.&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:56px;align-items:center;&quot;&gt;
+&lt;div style=&quot;width:700px;&quot; class=&quot;rise&quot;&gt;
+&lt;p class=&quot;quote&quot;&gt;“If you have the best hammer but you are not a carpenter, what is the use of the hammer?”&lt;/p&gt;
+&lt;p class=&quot;by&quot; style=&quot;color:var(--emd);&quot;&gt;Bharath Velagandula&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;div class=&quot;card rise d1&quot;&gt;&lt;h3&gt;People&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;The planner owns the number. Judgment is welcome, written down and scored.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card rise d2&quot;&gt;&lt;h3&gt;Process&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Designed around how the business runs, simple enough to follow every Sunday.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card rise d3&quot;&gt;&lt;h3&gt;Tool&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Chosen last, to support the people and the process: Excel first, then an AI agent.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;People → Process → Tool&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;framework&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Best practices&lt;/p&gt;
+&lt;h2&gt;Four demand management steps, turned by PDCA every week&lt;/h2&gt;
+&lt;div class=&quot;row&quot; style=&quot;margin-top:40px;&quot;&gt;
+&lt;div class=&quot;card grow rise&quot;&gt;&lt;p class=&quot;chip&quot;&gt;1&lt;/p&gt;&lt;h3 style=&quot;margin-top:12px;&quot;&gt;Plan demand&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Statistical baseline × measured drivers × planner input, with a P50 plan and a P80 buffer.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d1&quot;&gt;&lt;p class=&quot;chip&quot;&gt;2&lt;/p&gt;&lt;h3 style=&quot;margin-top:12px;&quot;&gt;Communicate demand&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;One approved number goes to labor planning and vendor ordering. No second version.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d2&quot;&gt;&lt;p class=&quot;chip&quot;&gt;3&lt;/p&gt;&lt;h3 style=&quot;margin-top:12px;&quot;&gt;Influence demand&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Promotions, billboards and local events are measured as drivers, not guessed.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d3&quot;&gt;&lt;p class=&quot;chip&quot;&gt;4&lt;/p&gt;&lt;h3 style=&quot;margin-top:12px;&quot;&gt;Prioritize demand&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;ABC-XYZ segmentation, crew levels and buffers decide where attention goes.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;row rise d4&quot; style=&quot;margin-top:24px;&quot;&gt;
+&lt;div class=&quot;card ink sm grow&quot; style=&quot;display:flex;justify-content:space-between;align-items:center;gap:24px;&quot;&gt;&lt;h3&gt;Plan → Do → Check → Act&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;every Sunday: 52 improvement cycles a year&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card ink sm grow&quot; style=&quot;display:flex;justify-content:space-between;align-items:center;gap:24px;&quot;&gt;&lt;h3&gt;Forecast value added&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;every change scored against the step before&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Framework: Crum &amp;amp; Palmatier, Demand Management Best Practices; FVA after Gilliland&lt;/span&gt;&lt;span&gt;5&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;blueprint&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;The One-Number Blueprint&lt;/p&gt;
+&lt;h2&gt;Many views in, one approved number out&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;align-items:stretch;gap:20px;&quot;&gt;
+&lt;div class=&quot;col&quot; style=&quot;width:440px;gap:12px;&quot;&gt;
+&lt;div class=&quot;card sm rise&quot;&gt;&lt;p class=&quot;lab&quot; style=&quot;margin:0;&quot;&gt;Statistical baseline (ETS)&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d1&quot;&gt;&lt;p class=&quot;lab&quot; style=&quot;margin:0;&quot;&gt;Measured demand drivers&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;p class=&quot;lab&quot; style=&quot;margin:0;&quot;&gt;AI demand sensing&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;p class=&quot;lab&quot; style=&quot;margin:0;&quot;&gt;Planner input, logged&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;width:70px;display:flex;align-items:center;justify-content:center;&quot;&gt;&lt;x-shape kind=&quot;arrow-right&quot; style=&quot;width:64px;height:48px;background:#00A86B;&quot;&gt;&lt;/x-shape&gt;&lt;/div&gt;
+&lt;div class=&quot;card hl rise d3&quot; style=&quot;width:460px;display:flex;flex-direction:column;justify-content:center;&quot;&gt;
+&lt;p class=&quot;lab&quot; style=&quot;margin:0;&quot;&gt;Consensus demand plan&lt;/p&gt;
+&lt;p class=&quot;mid&quot; style=&quot;margin-top:14px;&quot;&gt;One approved number&lt;/p&gt;
+&lt;p class=&quot;t&quot; style=&quot;margin-top:20px;&quot;&gt;Daily sales, Wednesday to Tuesday. P50 to plan, P80 to protect service.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div style=&quot;width:70px;display:flex;align-items:center;justify-content:center;&quot;&gt;&lt;x-shape kind=&quot;arrow-right&quot; style=&quot;width:64px;height:48px;background:#00A86B;&quot;&gt;&lt;/x-shape&gt;&lt;/div&gt;
+&lt;div class=&quot;col grow&quot; style=&quot;gap:12px;&quot;&gt;
+&lt;div class=&quot;card rise d4 grow&quot;&gt;&lt;h3&gt;Labor plan&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Crew-hours for each day from sales levels; on-call cover at P80.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card rise d5 grow&quot;&gt;&lt;h3&gt;Replenishment order&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Units × recipe usage at P80, minus on-hand, in full cases.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;card ink rise d6&quot; style=&quot;margin-top:20px;display:flex;justify-content:space-between;align-items:center;&quot;&gt;&lt;h3&gt;Scorecard: WAPE, bias, FVA, actual vs recipe usage&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;feeds next Sunday’s plan&lt;/p&gt;&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Final = ETS baseline × driver lift × (1 + planner input)&lt;/span&gt;&lt;span&gt;6&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;cadence&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;The weekly S&amp;amp;OE cadence&lt;/p&gt;
+&lt;h2&gt;One Sunday review plans a Wednesday-to-Tuesday week&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:14px;align-items:stretch;&quot;&gt;
+&lt;div class=&quot;card sm grow rise&quot;&gt;&lt;p class=&quot;chip&quot;&gt;Sun · 1&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Data&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;POS sales and item mix through Saturday.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d1&quot;&gt;&lt;p class=&quot;chip&quot;&gt;Sun · 2&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Forecast&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Baseline × drivers, P50 and P80.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d2&quot;&gt;&lt;p class=&quot;chip&quot;&gt;Sun · 3&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Sensing&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Weather, traffic and local events.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow hl rise d3&quot;&gt;&lt;p class=&quot;chip&quot; style=&quot;background:#0B1F17;color:#7BE3B6;&quot;&gt;Sun · 4&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Review&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Planner input logged; plan approved.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d4&quot;&gt;&lt;p class=&quot;chip&quot;&gt;Sun · 5&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Supply&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Crew-hours set; vendor order placed.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d5&quot;&gt;&lt;p class=&quot;chip&quot;&gt;Next Sun&lt;/p&gt;&lt;h3 style=&quot;margin-top:16px;&quot;&gt;Check&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;WAPE, bias, FVA scored; learning applied.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;row rise d6&quot; style=&quot;margin-top:36px;gap:20px;&quot;&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;Horizon&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;7 days, Wednesday to Tuesday, by day&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;Lead time&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Order Sunday, delivered Wednesday&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;Owner&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;The planner approves; the agent prepares&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;S&amp;amp;OE: short-horizon execution planning, reviewed weekly&lt;/span&gt;&lt;span&gt;7&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;views&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Multiple views of demand&lt;/p&gt;
+&lt;h2&gt;Five views of demand, one consensus number&lt;/h2&gt;
+&lt;table class=&quot;t1 rise&quot; style=&quot;margin-top:40px;&quot;&gt;
+&lt;tr&gt;&lt;th style=&quot;width:300px;&quot;&gt;View&lt;/th&gt;&lt;th style=&quot;width:470px;&quot;&gt;Source&lt;/th&gt;&lt;th&gt;What it adds&lt;/th&gt;&lt;th style=&quot;width:420px;&quot;&gt;Example&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Sales history&lt;/b&gt;&lt;/td&gt;&lt;td&gt;POS daily sales, two years&lt;/td&gt;&lt;td&gt;Weekly pattern, level and trend&lt;/td&gt;&lt;td&gt;Fridays and Saturdays run highest&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Marketing&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Promotions, billboards&lt;/td&gt;&lt;td&gt;Planned lift and baseline shifts&lt;/td&gt;&lt;td&gt;Billboards from April–May 2026&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Calendar&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Holidays, school breaks, film openings&lt;/td&gt;&lt;td&gt;Known event lift&lt;/td&gt;&lt;td&gt;Day before Thanksgiving +46%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Market signals&lt;/b&gt;&lt;/td&gt;&lt;td&gt;22 local sources: weather, traffic, events, economy&lt;/td&gt;&lt;td&gt;What is coming this week&lt;/td&gt;&lt;td&gt;Rain forecast, holiday parade&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;b&gt;Store operations&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Planner knowledge&lt;/td&gt;&lt;td&gt;What the data cannot see yet&lt;/td&gt;&lt;td&gt;Thanksgiving Sunday +15%&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;div class=&quot;card hl sm rise d2&quot; style=&quot;margin-top:24px;display:flex;justify-content:space-between;align-items:center;&quot;&gt;&lt;h3&gt;The planner reconciles all five in the Sunday demand review&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;one consensus number&lt;/p&gt;&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Each view stands for a demand organization: sales, marketing, customer, market intelligence, operations&lt;/span&gt;&lt;span&gt;8&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;model&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;The model behind the number&lt;/p&gt;
+&lt;h2&gt;Baseline × Lift: a hybrid forecast&lt;/h2&gt;
+&lt;div class=&quot;card ink rise&quot; style=&quot;margin-top:44px;&quot;&gt;&lt;p class=&quot;mid&quot; style=&quot;font-size:40px;letter-spacing:0;&quot;&gt;Approved number = ETS baseline × driver lift × (1 + planner input)&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;row rise d1&quot; style=&quot;margin-top:28px;&quot;&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;ETS baseline&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Exponential smoothing learns the weekly rhythm and level from the last 365 days, holidays cleaned out. 15 versions are tried; the best fit is picked automatically (AICc).&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;Regression lift&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Ridge multiple linear regression on log sales over two years measures each driver: holidays, promotions, film openings, school breaks, weekend rain. Each coefficient becomes a % lift.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;P80 buffer&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;1,000 simulated weeks from the ETS model give the 80th percentile. It sizes the vendor order and on-call cover, so busy days are protected.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Most months the selected ETS was additive error, no trend, additive 7-day season&lt;/span&gt;&lt;span&gt;9&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;selection&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Model selection&lt;/p&gt;
+&lt;h2&gt;13 models back-tested; ETS × regression won&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:40px;align-items:flex-start;&quot;&gt;
+&lt;table class=&quot;t1 rise&quot; style=&quot;width:1080px;font-size:24px;&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Model&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Daily WAPE&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Weekly WAPE&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Bias&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Same day last week (naive)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;20.1%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;10.1%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−0.2%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Weighted weekday average&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;15.5%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8.0%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−3.9%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Holt-Winters, damped&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;15.5%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8.4%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−4.2%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;SARIMA&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;15.7%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8.9%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−6.0%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Prophet-style&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;16.9%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;12.7%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−12.2%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Multiple regression alone&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;18.0%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;14.8%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−14.8%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Gradient boosting + drivers&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;16.4%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;10.8%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−8.5%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Holt-Winters × regression&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;15.2%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8.0%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−3.8%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr class=&quot;win&quot;&gt;&lt;td&gt;ETS × regression (selected)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;14.9%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8.1%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−4.1%&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;div class=&quot;card hl rise d1&quot;&gt;&lt;p class=&quot;mid&quot;&gt;+5.2 pts&lt;/p&gt;&lt;p class=&quot;lab&quot;&gt;FVA over the naive forecast, daily WAPE&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;p class=&quot;t&quot;&gt;Regression alone missed the weekly pattern; as a lift on ETS it won.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;p class=&quot;t&quot;&gt;Picked on daily WAPE, because the labor plan is daily.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;One-month-ahead back-tests, Jan–Sep 2026, net sales, trained only on earlier data&lt;/span&gt;&lt;span&gt;10&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;drivers&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Measured demand drivers&lt;/p&gt;
+&lt;h2&gt;Measured lift of each demand driver&lt;/h2&gt;
+&lt;div style=&quot;margin-top:40px;display:flex;flex-direction:column;gap:2px;&quot;&gt;
+&lt;div class=&quot;rise d1&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Day before Thanksgiving&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:602px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+46.1%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d1&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Monday federal holiday&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:490px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+37.5%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d2&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;New Year’s Day&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:413px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+31.6%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d2&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;School winter break&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:247px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+18.9%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d3&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Product promotion&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:217px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+16.6%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d3&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Family film opening&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:93px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+7.1%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d4&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Black Friday weekend&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:327px;top:12px;width:69px;height:28px;border-radius:6px;background:#00A86B;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;+5.3%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d4&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Rainy weekend day&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:294px;top:12px;width:33px;height:28px;border-radius:6px;background:#B8325A;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;−2.5%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d5&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Christmas and NYE eves&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:270px;top:12px;width:56px;height:28px;border-radius:6px;background:#B8325A;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;−4.3%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d5&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Super Bowl Sunday&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:76px;top:12px;width:251px;height:28px;border-radius:6px;background:#B8325A;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;−19.2%&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d6&quot; style=&quot;display:flex;align-items:center;gap:24px;height:52px;&quot;&gt;&lt;p style=&quot;width:420px;font-size:26px;margin:0;&quot;&gt;Easter&lt;/p&gt;&lt;div style=&quot;width:980px;height:52px;position:relative;&quot;&gt;&lt;div style=&quot;position:absolute;left:327px;top:0;width:3px;height:52px;background:#0B1F17;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;position:absolute;left:22px;top:12px;width:304px;height:28px;border-radius:6px;background:#B8325A;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;p style=&quot;width:140px;font-size:26px;font-weight:800;text-align:right;margin:0;&quot;&gt;−23.3%&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Ridge regression on log net sales, Nov 2024 – Nov 2026; effect = lift on a normal day&lt;/span&gt;&lt;span&gt;11&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;marketing&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Influence demand&lt;/p&gt;
+&lt;h2&gt;Billboards lifted the baseline, so the model adapted&lt;/h2&gt;
+&lt;div class=&quot;row&quot; style=&quot;margin-top:40px;gap:40px;align-items:center;&quot;&gt;
+&lt;div style=&quot;width:1080px;display:flex;gap:10px;&quot;&gt;
+&lt;div class=&quot;rise d1&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;div style=&quot;width:64px;height:61px;background:#B5C4BC;border-radius:0 0 6px 6px;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:4px 0 0;&quot;&gt;−8%&lt;/p&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Jan&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d1&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+7%&lt;/p&gt;&lt;div style=&quot;width:64px;height:52px;background:#B5C4BC;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Feb&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d2&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+2%&lt;/p&gt;&lt;div style=&quot;width:64px;height:12px;background:#B5C4BC;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Mar&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d2&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+17%&lt;/p&gt;&lt;div style=&quot;width:64px;height:128px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Apr&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d3&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+22%&lt;/p&gt;&lt;div style=&quot;width:64px;height:164px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;May&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d3&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+32%&lt;/p&gt;&lt;div style=&quot;width:64px;height:239px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Jun&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d4&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+37%&lt;/p&gt;&lt;div style=&quot;width:64px;height:274px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Jul&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d4&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+29%&lt;/p&gt;&lt;div style=&quot;width:64px;height:216px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Aug&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d5&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+30%&lt;/p&gt;&lt;div style=&quot;width:64px;height:222px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Sep&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d5&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+44%&lt;/p&gt;&lt;div style=&quot;width:64px;height:326px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Oct&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;rise d6&quot; style=&quot;flex:1;display:flex;flex-direction:column;align-items:stretch;&quot;&gt;&lt;div style=&quot;height:370px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;+30%&lt;/p&gt;&lt;div style=&quot;width:64px;height:221px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;height:80px;border-top:3px solid #0B1F17;&quot;&gt;&lt;/div&gt;&lt;p style=&quot;font-size:24px;text-align:center;margin:8px 0 0;color:#4A5A53;&quot;&gt;Nov&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;div class=&quot;card hl rise d3&quot;&gt;&lt;p class=&quot;mid&quot;&gt;+33%&lt;/p&gt;&lt;p class=&quot;lab&quot;&gt;average sales per day vs last year, June–November 2026&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d4&quot;&gt;&lt;h3&gt;Planning response&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;History before April 2026 counts at half weight in the agent’s evidence.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Net sales per day vs the same month of 2025; grey: before billboards, green: after&lt;/span&gt;&lt;span&gt;12&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;labor&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;From demand to supply · labor&lt;/p&gt;
+&lt;h2&gt;The approved number sets crew-hours for every day&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:48px;align-items:flex-start;&quot;&gt;
+&lt;div style=&quot;width:760px;&quot; class=&quot;rise&quot;&gt;
+&lt;table class=&quot;t1&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Daily approved sales&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Crew&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Hours&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Below the average day&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;4&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;44&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Above the average day&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;5&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;53.5&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;25% above the average (peak)&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;6&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;63&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;P80 reaches the next level&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;+1 on call&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;p class=&quot;note&quot;&gt;Average day re-measured each Sunday over the last 16 weeks. Prep crew of 3 before 11:30 AM on every day.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;grow rise d2&quot;&gt;
+&lt;p class=&quot;lab&quot; style=&quot;margin:0 0 16px;&quot;&gt;Week of Nov 25, 2026 (closed Thanksgiving)&lt;/p&gt;
+&lt;div style=&quot;display:flex;gap:12px;align-items:flex-end;height:330px;border-bottom:3px solid #0B1F17;&quot;&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;53.5&lt;/p&gt;&lt;div style=&quot;width:100%;height:240px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;Closed&lt;/p&gt;&lt;div style=&quot;width:100%;height:4px;background:#B5C4BC;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;53.5&lt;/p&gt;&lt;div style=&quot;width:100%;height:240px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;53.5&lt;/p&gt;&lt;div style=&quot;width:100%;height:240px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;63&lt;/p&gt;&lt;div style=&quot;width:100%;height:283px;background:#0B1F17;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;44&lt;/p&gt;&lt;div style=&quot;width:100%;height:198px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;flex:1;display:flex;flex-direction:column;align-items:center;&quot;&gt;&lt;p style=&quot;font-size:24px;font-weight:800;margin:0 0 6px;&quot;&gt;44&lt;/p&gt;&lt;div style=&quot;width:100%;height:198px;background:#00A86B;border-radius:6px 6px 0 0;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style=&quot;display:flex;gap:12px;margin-top:8px;&quot;&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Wed&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Thu&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Fri&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Sat&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Sun&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Mon&lt;/p&gt;&lt;p style=&quot;flex:1;text-align:center;font-size:24px;margin:0;&quot;&gt;Tue&lt;/p&gt;&lt;/div&gt;
+&lt;p class=&quot;note&quot;&gt;311.5 crew-hours · labor 28.4% of planned sales · Sunday at peak (6 crew)&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Labor plan from the agent’s approved plan; wage assumption $12/hour, crew only&lt;/span&gt;&lt;span&gt;13&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;replen&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;From demand to supply · inventory&lt;/p&gt;
+&lt;h2&gt;One number builds the vendor order&lt;/h2&gt;
+&lt;div class=&quot;row&quot; style=&quot;margin-top:40px;gap:14px;align-items:stretch;&quot;&gt;
+&lt;div class=&quot;card sm grow rise&quot;&gt;&lt;p class=&quot;chip&quot;&gt;1&lt;/p&gt;&lt;h3 style=&quot;margin-top:14px;&quot;&gt;Units at P80&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Approved sales turned into items sold, at the busy-day level.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d1&quot;&gt;&lt;p class=&quot;chip&quot;&gt;2&lt;/p&gt;&lt;h3 style=&quot;margin-top:14px;&quot;&gt;× Recipe usage&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Patties, buns, fries per item sold.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow rise d2&quot;&gt;&lt;p class=&quot;chip&quot;&gt;3&lt;/p&gt;&lt;h3 style=&quot;margin-top:14px;&quot;&gt;− On hand&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Sunday stock count.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm grow hl rise d3&quot;&gt;&lt;p class=&quot;chip&quot; style=&quot;background:#0B1F17;color:#7BE3B6;&quot;&gt;4&lt;/p&gt;&lt;h3 style=&quot;margin-top:14px;&quot;&gt;Full cases&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Rounded up, placed Sunday for Wednesday.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;row rise d4&quot; style=&quot;margin-top:20px;gap:40px;align-items:flex-start;&quot;&gt;
+&lt;table class=&quot;t1&quot; style=&quot;width:900px;font-size:24px;&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Week of Nov 25 order&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Cases&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Beef patties&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;25 × box of 64&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Burger buns&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;9 × box of 120&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;French fries&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;7 cases&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Shake base&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;6 cases&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;div class=&quot;card grow&quot;&gt;&lt;h3&gt;Actual vs recipe loop&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Actual use = last count + received − this count. When it differs from recipe use by more than 5% for two periods, the usage factor adjusts, within 0.85–1.25.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;14 ingredients ordered from recipes; example from the agent’s approved plan&lt;/span&gt;&lt;span&gt;14&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;prioritize&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Prioritize demand&lt;/p&gt;
+&lt;h2&gt;ABC-XYZ: where planning attention goes&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:48px;align-items:flex-start;&quot;&gt;
+&lt;div class=&quot;rise&quot; style=&quot;width:860px;&quot;&gt;
+&lt;div style=&quot;display:flex;gap:10px;margin-left:220px;&quot;&gt;&lt;p style=&quot;flex:1;font-size:24px;font-weight:800;margin:0;text-align:center;&quot;&gt;X · steady&lt;/p&gt;&lt;p style=&quot;flex:1;font-size:24px;font-weight:800;margin:0;text-align:center;&quot;&gt;Y · variable&lt;/p&gt;&lt;p style=&quot;flex:1;font-size:24px;font-weight:800;margin:0;text-align:center;&quot;&gt;Z · erratic&lt;/p&gt;&lt;/div&gt;
+&lt;div style=&quot;display:flex;gap:10px;margin-top:10px;align-items:center;&quot;&gt;&lt;p style=&quot;width:210px;font-size:24px;font-weight:800;margin:0;&quot;&gt;A · top 80%&lt;/p&gt;&lt;div class=&quot;card hl&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;31&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;4&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;0&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;display:flex;gap:10px;margin-top:10px;align-items:center;&quot;&gt;&lt;p style=&quot;width:210px;font-size:24px;font-weight:800;margin:0;&quot;&gt;B · next 15%&lt;/p&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;14&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;7&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;2&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div style=&quot;display:flex;gap:10px;margin-top:10px;align-items:center;&quot;&gt;&lt;p style=&quot;width:210px;font-size:24px;font-weight:800;margin:0;&quot;&gt;C · last 5%&lt;/p&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;4&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;6&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card ink&quot; style=&quot;flex:1;text-align:center;padding:22px;&quot;&gt;&lt;p class=&quot;mid&quot;&gt;38&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;div class=&quot;card sm rise d1&quot;&gt;&lt;h3&gt;AX · 31 items&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Steady best sellers: lean buffer, order by formula.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;h3&gt;AY, BX, BY · 25 items&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Valuable but variable: add buffer, review weekly.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;h3&gt;CZ · 38 items&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Rare and erratic: minimal stock or menu review.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;106 menu items · ABC by 4-week sales value, XYZ by weekly variation · Sep 9 – Oct 6, 2026&lt;/span&gt;&lt;span&gt;15&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;build&quot; class=&quot;dark withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;How it was built&lt;/p&gt;
+&lt;h2&gt;Built in Excel, scaled with an AI agent&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:28px;align-items:stretch;&quot;&gt;
+&lt;div class=&quot;card grow rise&quot;&gt;
+&lt;p class=&quot;chip&quot; style=&quot;background:#1E4A3C;color:#7BE3B6;&quot;&gt;Phase 1 · Excel blueprint · from Oct 7, 2026&lt;/p&gt;
+&lt;ul class=&quot;pl&quot; style=&quot;margin-top:24px;color:#EAF5EF;&quot;&gt;
+&lt;li&gt;FORECAST.ETS with a 7-day season, rolling to next Wednesday–Tuesday&lt;/li&gt;
+&lt;li&gt;Sunday log: model number, planner change, reason, actual&lt;/li&gt;
+&lt;li&gt;WAPE, bias, tracking signal and FVA each week&lt;/li&gt;
+&lt;li&gt;Staffing tiers and item plan from the 4-week mix&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div style=&quot;display:flex;align-items:center;&quot;&gt;&lt;x-shape kind=&quot;arrow-right&quot; style=&quot;width:64px;height:48px;background:#00A86B;&quot;&gt;&lt;/x-shape&gt;&lt;/div&gt;
+&lt;div class=&quot;card grow rise d2&quot;&gt;
+&lt;p class=&quot;chip&quot; style=&quot;background:#1E4A3C;color:#7BE3B6;&quot;&gt;Phase 2 · AI planning agent · live from Nov 4, 2026&lt;/p&gt;
+&lt;ul class=&quot;pl&quot; style=&quot;margin-top:24px;color:#EAF5EF;&quot;&gt;
+&lt;li&gt;Pulls POS sales and item mix every Sunday&lt;/li&gt;
+&lt;li&gt;ETS × ridge regression, P50 and P80 from simulations&lt;/li&gt;
+&lt;li&gt;Scans 22 local sources, suggests an effect for each&lt;/li&gt;
+&lt;li&gt;Approval page: notes, labor plan, vendor order, scorecard&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Same process in both phases: the agent automates the routine, the planner approves the number&lt;/span&gt;&lt;span&gt;16&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;governance&quot; class=&quot;tint withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Governance&lt;/p&gt;
+&lt;h2&gt;Assumptions are logged, capped, scored&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:48px;align-items:flex-start;&quot;&gt;
+&lt;div class=&quot;col&quot; style=&quot;width:720px;&quot;&gt;
+&lt;div class=&quot;card sm rise&quot;&gt;&lt;h3&gt;Logged&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Each planner change has a reason and an owner.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d1&quot;&gt;&lt;h3&gt;Capped&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;Overrides limited to ±30% per day.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;h3&gt;Scored&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;FVA shows whether each change beat the system.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;h3&gt;Protected&lt;/h3&gt;&lt;p class=&quot;t&quot;&gt;P80 coverage checked every week.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;grow rise d2&quot;&gt;
+&lt;h3 style=&quot;margin-bottom:8px;&quot;&gt;Back-test: +20% for the Sunday after Thanksgiving?&lt;/h3&gt;
+&lt;p class=&quot;note&quot; style=&quot;margin:0 0 20px;&quot;&gt;A planner assumption tested against three years of actuals&lt;/p&gt;
+&lt;table class=&quot;t1&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Year&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Actual vs a normal Sunday&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Error of +20%&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2024&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;+2%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;18%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;−10%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;34%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2026&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;+31%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;8%&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;p class=&quot;lab&quot; style=&quot;margin-top:24px;&quot;&gt;Close once, badly off twice: assumptions are tested before they become rules.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Assumptions log and FVA from the agent; back-test on point-of-sale history&lt;/span&gt;&lt;span&gt;17&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;results&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Results&lt;/p&gt;
+&lt;h2&gt;The demand review beat the system forecast&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:40px;align-items:stretch;&quot;&gt;
+&lt;div class=&quot;card hl rise&quot; style=&quot;width:560px;display:flex;flex-direction:column;justify-content:center;&quot;&gt;
+&lt;p class=&quot;big&quot; style=&quot;font-size:160px;letter-spacing:-4px;&quot;&gt;22%&lt;/p&gt;
+&lt;p class=&quot;lab&quot; style=&quot;font-size:32px;&quot;&gt;less daily forecast error after the demand review&lt;/p&gt;
+&lt;p class=&quot;t&quot; style=&quot;margin-top:16px;&quot;&gt;Daily WAPE 11.4% → 8.9% · +2.5 pts FVA&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;grow rise d1&quot;&gt;
+&lt;table class=&quot;t1&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;System forecast&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Approved plan&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Daily WAPE, Nov 4–29&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;11.4%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;8.9%&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Weekly WAPE, Nov 4–29&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;5.8%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;4.7%&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Bias, Nov 4–29&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;+1.3%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;+0.7%&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Daily WAPE, first live week&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;17.4%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;12.6%&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Miss, Thanksgiving Sunday&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;24.8%&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;13.6%&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;p class=&quot;note&quot;&gt;Also: 96% of November days sold at or under P80; model WAPE 14.9% vs 20.1% naive in back-test (+5.2 pts FVA).&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Agent records vs point-of-sale actuals; bias: + means forecast above actual&lt;/span&gt;&lt;span&gt;18&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;next&quot; class=&quot;withfoot&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Lessons and next steps&lt;/p&gt;
+&lt;h2&gt;What I learned, and where the process goes next&lt;/h2&gt;
+&lt;div class=&quot;row mt&quot; style=&quot;gap:40px;&quot;&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;h3 class=&quot;rise&quot;&gt;Lessons&lt;/h3&gt;
+&lt;div class=&quot;card sm rise d1&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Judgment adds value only when it is written down and scored.&lt;/b&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Marketing can shift the baseline;&lt;/b&gt; history must be re-weighted, not trusted blindly.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Plan at the decision level:&lt;/b&gt; daily for crew, weekly for the order.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;col grow&quot;&gt;
+&lt;h3 class=&quot;rise d1&quot;&gt;Next steps&lt;/h3&gt;
+&lt;div class=&quot;card sm rise d2&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Monthly S&amp;amp;OP layer:&lt;/b&gt; volume, labor budget and vendor capacity above the weekly S&amp;amp;OE.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d3&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Labor and waste actuals vs plan&lt;/b&gt; added to the scorecard.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;card sm rise d4&quot;&gt;&lt;p class=&quot;t&quot;&gt;&lt;b style=&quot;color:#0B1F17;&quot;&gt;Full case sizes and usage checks&lt;/b&gt; for all 14 ingredients.&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;foot&quot;&gt;&lt;span&gt;Continuous improvement: the same PDCA loop, one level up&lt;/span&gt;&lt;span&gt;19&lt;/span&gt;&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id=&quot;close&quot; class=&quot;accent&quot;&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;Thank you&lt;/p&gt;
+&lt;h1 class=&quot;rise&quot; style=&quot;font-size:110px;&quot;&gt;Let’s talk demand planning.&lt;/h1&gt;
+&lt;p class=&quot;lead rise d1&quot; style=&quot;color:#0B1F17;&quot;&gt;Bharath Velagandula · Demand &amp;amp; Inventory Planning · Scranton, Pennsylvania&lt;/p&gt;
+&lt;p class=&quot;lead rise d2&quot; style=&quot;color:#0B1F17;margin-top:12px;&quot;&gt;Open to demand planning, inventory planning and S&amp;amp;OP roles.&lt;/p&gt;
+&lt;div class=&quot;row rise d3&quot; style=&quot;margin-top:72px;gap:20px;&quot;&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#0B1F17;color:#7BE3B6;&quot;&gt;People first&lt;/span&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#0B1F17;color:#7BE3B6;&quot;&gt;Process second&lt;/span&gt;
+&lt;span class=&quot;chip&quot; style=&quot;background:#0B1F17;color:#7BE3B6;&quot;&gt;Tool last&lt;/span&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;bar&quot;&gt;&lt;/div&gt;
+&lt;nav&gt;&lt;button id=&quot;navPrev&quot; type=&quot;button&quot; aria-label=&quot;Previous slide&quot;&gt;← Back&lt;/button&gt;&lt;span id=&quot;count&quot;&gt;&lt;/span&gt;&lt;button id=&quot;navNext&quot; class=&quot;pr&quot; type=&quot;button&quot; aria-label=&quot;Next slide&quot;&gt;Next →&lt;/button&gt;&lt;/nav&gt;
+&lt;script&gt;
+{
+const st=document.getElementById(&#x27;stage&#x27;),S=[...st.children],N=S.length,view=document.getElementById(&#x27;view&#x27;);
+let i=0;
+const fromHash=()=&gt;{const m=location.hash.match(/^#slide-(\d+)$/);return m?Math.min(N,Math.max(1,+m[1]))-1:0};
+function show(k){i=(k+N)%N;S.forEach((s,j)=&gt;s.classList.toggle(&#x27;active&#x27;,j===i));
+document.getElementById(&#x27;count&#x27;).textContent=(i+1)+&#x27; / &#x27;+N;
+document.getElementById(&#x27;navPrev&#x27;).disabled=i===0;
+document.getElementById(&#x27;navNext&#x27;).textContent=i===N-1?&#x27;Start over ↺&#x27;:&#x27;Next →&#x27;;
+document.getElementById(&#x27;bar&#x27;).style.width=((i+1)/N*100)+&#x27;%&#x27;;
+try{history.replaceState(null,&#x27;&#x27;,&#x27;#slide-&#x27;+(i+1))}catch(e){}}
+function fit(){const s=Math.min(view.clientWidth/1920,view.clientHeight/1080)*0.97;st.style.transform=&#x27;scale(&#x27;+s+&#x27;)&#x27;}
+document.getElementById(&#x27;navPrev&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;show(i-1));
+document.getElementById(&#x27;navNext&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;show(i===N-1?0:i+1));
+addEventListener(&#x27;keydown&#x27;,e=&gt;{if([&#x27;ArrowRight&#x27;,&#x27;PageDown&#x27;,&#x27; &#x27;].includes(e.key)){e.preventDefault();if(i&lt;N-1)show(i+1)}if([&#x27;ArrowLeft&#x27;,&#x27;PageUp&#x27;].includes(e.key)){e.preventDefault();if(i&gt;0)show(i-1)}if(e.key===&#x27;Home&#x27;)show(0);if(e.key===&#x27;End&#x27;)show(N-1)});
+let x0=null;view.addEventListener(&#x27;touchstart&#x27;,e=&gt;{x0=e.touches[0].clientX},{passive:true});view.addEventListener(&#x27;touchend&#x27;,e=&gt;{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)&gt;50)show(dx&lt;0?Math.min(N-1,i+1):Math.max(0,i-1));x0=null});
+const ro=new ResizeObserver(fit);ro.observe(view);
+show(fromHash());fit();
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+</div>
+<nav>
+<button class="nb" id="prev" type="button" aria-label="Previous slide">←</button>
+<div class="dots" id="dots"></div>
+<button class="nb pr2" id="next" type="button" aria-label="Next slide">Next →</button>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const deck=$('deck'),slides=[...deck.children],N=slides.length;
+const fmt=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const count=el=>{const n=+el.dataset.n,d=+(el.dataset.d||0),p=el.dataset.p||'';if(RM){el.textContent=p+fmt(n,d);return}const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1100),e=1-(1-k)**3;el.textContent=p+fmt(n*e,d);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
+
+/* problem chart */
+const ACT=[1684,2274,2210,1783,2416,1328,1776],DAY=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'],PLAN=2100;
+const f2=$('f2').querySelector('svg');
+function draw2(){
+  const W=f2.clientWidth,H=f2.clientHeight,ml=8,mr=8,mt=34,mb=30,lo=1100,hi=2600;
+  const x=i=>ml+(W-ml-mr)*(i+.5)/7,y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo)),bw=(W-ml-mr)/7*.62;
+  let s='';
+  ACT.forEach((a,i)=>{const over=PLAN>a,t=Math.max(a,PLAN),b=Math.min(a,PLAN);
+    s+=`<rect x="${x(i)-bw/2}" y="${y(t)}" width="${bw}" height="${y(b)-y(t)}" rx="4" fill="${over?'var(--pki)':'var(--neg)'}" opacity="${over?.22:.9}"/>`;
+    s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="13" fill="currentColor">${DAY[i]}</text>`;});
+  s+=`<polyline points="${ACT.map((a,i)=>x(i)+','+y(a)).join(' ')}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`;
+  ACT.forEach((a,i)=>{s+=`<circle cx="${x(i)}" cy="${y(a)}" r="5" fill="currentColor"/>`});
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(PLAN)}" y2="${y(PLAN)}" stroke="currentColor" stroke-width="2" stroke-dasharray="7 6"/>`;
+  s+=`<text x="${W-mr}" y="${y(PLAN)-10}" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">Gut-feel plan</text>`;
+  s+=`<text x="${ml}" y="18" font-size="14" font-weight="700" fill="currentColor">Light: food wasted · Red: stockout risk</text>`;
+  f2.innerHTML=s;
+}
+
+/* baseline x lift waterfall */
+const WF=[[0,2304,'base'],[2304,2361,'up'],[2361,2715,'up'],[0,2715,'one'],[2715,3164,'buf']],ACT29=3141;
+const f3=$('f3').querySelector('svg');
+function draw3(){
+  const W=f3.clientWidth,H=f3.clientHeight,narrow=W<520,ml=6,mr=6,mt=36,mb=narrow?30:40,mx=3500;
+  const n=WF.length,cw=(W-ml-mr)/n,bw=cw*.66,x=i=>ml+cw*i+(cw-bw)/2,y=v=>mt+(H-mt-mb)*(1-v/mx);
+  const lab=narrow?['ETS','Lift','Planner','Approved','P80']:['ETS baseline','Holiday lift +2.5%','Planner +15%','Approved','P80 buffer'];
+  let s='';
+  WF.forEach((w,i)=>{const a=Math.min(w[0],w[1]),b=Math.max(w[0],w[1]);
+    const fill=w[2]==='one'?'var(--em)':w[2]==='buf'?'var(--emf)':w[2]==='base'?'var(--soft)':'var(--emd)';
+    s+=`<rect class="wf" x="${x(i)}" y="${y(b)}" width="${bw}" height="${Math.max(2,y(a)-y(b))}" rx="5" fill="${fill}" ${w[2]==='buf'?'stroke="var(--em)" stroke-width="2" stroke-dasharray="5 4"':''} style="transition-delay:${i*.25}s"/>`;
+    const val=w[2]==='up'?'+$'+fmt(w[1]-w[0]):'$'+fmt(w[1]);
+    s+=`<text class="wl" x="${x(i)+bw/2}" y="${y(b)-8}" text-anchor="middle" font-size="${narrow?12:14}" font-weight="800" fill="currentColor" style="transition-delay:${i*.25+.3}s">${val}</text>`;
+    s+=`<text x="${x(i)+bw/2}" y="${H-mb+18}" text-anchor="middle" font-size="${narrow?11:13}" fill="currentColor">${lab[i]}</text>`;
+    if(i<n-1&&w[2]!=='buf')s+=`<line x1="${x(i)+bw}" x2="${x(i+1)}" y1="${y(w[1])}" y2="${y(w[1])}" stroke="var(--soft)" stroke-dasharray="3 3"/>`;
+  });
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(ACT29)}" y2="${y(ACT29)}" stroke="var(--neg)" stroke-width="2"/>`;
+  s+=`<text x="${ml}" y="${y(ACT29)-8}" font-size="14" font-weight="800" fill="var(--neg)">Actual $${fmt(ACT29)}</text>`;
+  f3.innerHTML=s;
+  if(slides[4].classList.contains('on'))grow3(true);
+}
+function grow3(now){f3.querySelectorAll('.wf,.wl').forEach(r=>{const bar=r.classList.contains('wf');r.style.transformBox='fill-box';r.style.transformOrigin='bottom';
+  if(now||RM){r.style.transition='none';r.style.transform='';r.style.opacity=1;return}
+  r.style.transition='none';r.style.transform=bar?'scaleY(0)':'';r.style.opacity=bar?1:0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition='transform .7s cubic-bezier(.2,.8,.2,1), opacity .4s';r.style.transform='';r.style.opacity=1}))})}
+
+/* labor plan + replenishment */
+const HRS=[53.5,0,53.5,53.5,63,44,44],CREW=[5,0,5,5,6,4,4],D4=['Wed','Thu','Fri','Sat','Sun','Mon','Tue'];
+$('wk').innerHTML=HRS.map((h,i)=>`<div class="wc"><span class="wv">${h?h+' h':'Closed'}</span><div class="wb${CREW[i]===6?' pk6':''}" data-h="${h/70*100}"></div></div>`).join('');
+$('wd').innerHTML=D4.map((d,i)=>`<div><b>${d}</b><span>${CREW[i]?CREW[i]+' crew':'—'}</span></div>`).join('');
+const ORD=[['Beef patties','25 × box of 64'],['Burger buns','9 × box of 120'],['French fries','7 cases'],['Shake base','6 cases']];
+$('ord').innerHTML='<p class="ph" style="margin:4px 0 0">Sunday vendor order, sized to P80</p>'+ORD.map(o=>`<div class="or"><span>${o[0]}</span><b>${o[1]}</b></div>`).join('');
+
+/* activation */
+const done=new Set();
+function activate(i){
+  slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+  [...$('dots').children].forEach((d,j)=>{d.classList.toggle('on',j===i);d.setAttribute('aria-current',j===i?'true':'false')});
+  $('prev').disabled=i===0;$('next').textContent=i===N-1?'Start over ↺':'Next →';
+  $('bar').style.width=((i+1)/N*100)+'%';
+  if(!done.has(i)){done.add(i);slides[i].querySelectorAll('.cnt').forEach(count)}
+  if(i===4)grow3(false);
+  if(i===5)document.querySelectorAll('.wb').forEach(b=>b.style.height=b.dataset.h+'%');
+  if(i===6)document.querySelectorAll('.bt i').forEach(b=>b.style.width=b.dataset.w+'%');
+}
+$('dots').innerHTML=slides.map((s,i)=>`<button type="button" aria-label="Go to slide ${i+1}"></button>`).join('');
+const go=i=>{i=(i+N)%N;deck.scrollTo({left:i*deck.clientWidth,behavior:RM?'auto':'smooth'})};
+let cur=-1;
+const sync=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;activate(i)}};
+deck.addEventListener('scroll',sync,{passive:true});
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur===N-1?0:cur+1));
+[...$('dots').children].forEach((d,i)=>d.addEventListener('click',()=>go(i)));
+const full=$('full'),ff=$('fullFrame');
+let lastFocus=null;
+const openFull=()=>{lastFocus=document.activeElement;full.hidden=false;setTimeout(()=>{try{ff.contentWindow.focus()}catch(e){}},50)};
+const closeFull=()=>{full.hidden=true;if(lastFocus)lastFocus.focus()};
+$('openFull').addEventListener('click',openFull);
+$('closeFull').addEventListener('click',closeFull);
+addEventListener('keydown',e=>{if(!full.hidden&&e.key==='Escape')closeFull()},true);
+ff.addEventListener('load',()=>{try{ff.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')closeFull()})}catch(e){}});
+addEventListener('keydown',e=>{if(!full.hidden)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(Math.min(N-1,cur+1))}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(Math.max(0,cur-1))}});
+const ro2=new ResizeObserver(draw2);ro2.observe(f2);
+const ro3=new ResizeObserver(draw3);ro3.observe(f3);
+const roD=new ResizeObserver(()=>{if(cur>=0)deck.scrollLeft=cur*deck.clientWidth});roD.observe(deck);
+sync();
+}
+</script>
+</body>
+</html>
