@@ -2,6 +2,8 @@
 
 **Live page:** https://bharathvelagandula.github.io/one-number-demand-planning/
 
+**Live demo agent:** https://bharathvelagandula.github.io/one-number-demand-planning/agent.html (opens on phone or laptop; try Research → Use +5% → Apply → Approve)
+
 A demand management process built from scratch for a quick-service restaurant that ordered inventory and scheduled labor with no forecast, no demand review and no accuracy measure. One approved number now drives the labor plan and the replenishment order every week.
 
 ## What is here
@@ -9,6 +11,7 @@ A demand management process built from scratch for a quick-service restaurant th
 | File | What it is |
 |---|---|
 | `index.html` | 8-slide glimpse; its last slide opens the full 20-slide presentation |
+| `agent.html` | Working demo of the planning agent: weekly forecast, research feed with suggestions, adjust and approve, crew plan, vendor order and accuracy. Restaurant name and town hidden. |
 | `One-Number-Demand-Planning.pptx` | The full presentation as a PowerPoint file |
 
 ## The blueprint
